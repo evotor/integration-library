@@ -1,13 +1,14 @@
 package ru.evotor.tspiot.result.model.errors;
 
 import android.os.Parcel;
+import ru.evotor.ParcelablesKt;
 
 public sealed abstract class CodeMessageErrorDescriptionWrapper extends TsPioTErrorsDescriptionWrapper<CodeMessageErrorDescription> {
     protected final CodeMessageErrorDescription errorDescription;
 
     protected CodeMessageErrorDescriptionWrapper(Parcel parcel) {
         super(parcel);
-        this.errorDescription = parcel.readParcelable(CodeMessageErrorDescription.class.getClassLoader());
+        this.errorDescription = ParcelablesKt.readParcelable(parcel, CodeMessageErrorDescription.class);
     }
 
     public CodeMessageErrorDescriptionWrapper(CodeMessageErrorDescription errorDescription) {
@@ -70,5 +71,18 @@ public sealed abstract class CodeMessageErrorDescriptionWrapper extends TsPioTEr
         }
 
         public static final Creator<EmergencyMode> CREATOR = new BaseCreator<>(EmergencyMode.class);
+    }
+
+    /**
+     * Отсутствующий или некорректный по формату gtin
+     */
+    public static final class InvalidGtin extends CodeMessageErrorDescriptionWrapper {
+        private InvalidGtin(Parcel parcel) { super(parcel); }
+
+        public InvalidGtin(CodeMessageErrorDescription errorDescription) {
+            super(errorDescription);
+        }
+
+        public static final Creator<InvalidGtin> CREATOR = new BaseCreator<>(InvalidGtin.class);
     }
 }

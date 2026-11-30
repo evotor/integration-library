@@ -6,8 +6,9 @@ import androidx.annotation.Nullable;
 import org.jetbrains.annotations.NotNull;
 import java.io.Serializable;
 import java.util.List;
-import java.util.function.Function;
 
+import ru.evotor.ParcelablesKt;
+import ru.evotor.SerializablesKt;
 import ru.evotor.tspiot.exceptions.base.TsPioTServiceException;
 
 public final class Utils {
@@ -18,6 +19,15 @@ public final class Utils {
             return source;
         } else {
             throw exception;
+        }
+    }
+
+    @NotNull
+    public static <T> T firstOrThrow(@NotNull List<T> list, TsPioTServiceException exception) throws TsPioTServiceException {
+        if (list.isEmpty()) {
+            throw exception;
+        } else {
+            return list.get(0);
         }
     }
 
@@ -42,7 +52,7 @@ public final class Utils {
     @SuppressWarnings("unchecked")
     @Nullable
     public static <T> Class<T> readClass(Parcel parcel) {
-        Serializable serializable = parcel.readSerializable();
+        Serializable serializable = SerializablesKt.readSerializable(parcel);
 
         if (serializable == null) {
             return null;
@@ -62,7 +72,7 @@ public final class Utils {
                 return parcel.readParcelable(null);
             }
 
-            return parcel.readParcelable(classType.getClassLoader());
+            return ParcelablesKt.readParcelable(parcel, classType);
         } catch (Exception exception) {
             return null;
         }
@@ -114,32 +124,5 @@ public final class Utils {
 
             return sb.toString();
         }
-    }
-
-    public static <T> String toString(@Nullable List<T> objects, ListToString<T> stringBuilder) {
-        if (objects == null) {
-            return "null";
-        } else if (objects.isEmpty()) {
-            return "[]";
-        } else {
-            StringBuilder sb = new StringBuilder();
-
-            sb.append("[");
-            for (int i = 0; i < objects.size(); i++) {
-                sb.append(stringBuilder.toString(objects.get(i)));
-
-                if (i != objects.size() - 1) {
-                    sb.append(", ");
-                }
-            }
-            sb.append("]");
-
-            return sb.toString();
-        }
-    }
-
-    @FunctionalInterface
-    public interface ListToString <T> {
-        String toString(T object);
     }
 }
