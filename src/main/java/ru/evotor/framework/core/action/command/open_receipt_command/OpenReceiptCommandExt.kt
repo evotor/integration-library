@@ -24,3 +24,21 @@ fun OpenSellReceiptCommand.process(context: Context, callback: IntegrationManage
         handler,
     )
 }
+
+fun OpenPaybackReceiptCommand.process(context: Context, callback: IntegrationManagerCallback) {
+    val componentNameList = IntegrationManagerImpl.convertImplicitIntentToExplicitIntent(OpenPaybackReceiptCommand.NAME, context.applicationContext)
+    if (componentNameList.isNullOrEmpty()) return
+
+    val integrationManager = IntegrationManagerImpl(context.applicationContext)
+    val activityStarter = ActivityStarter(context = context, isNewTask = true)
+    val handler = Handler(Looper.getMainLooper())
+
+    integrationManager.call(
+        OpenPaybackReceiptCommand.NAME,
+        componentNameList.first(),
+        this,
+        activityStarter,
+        callback,
+        handler,
+    )
+}
