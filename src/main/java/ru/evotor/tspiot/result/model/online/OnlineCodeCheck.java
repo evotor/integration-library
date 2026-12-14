@@ -161,7 +161,7 @@ public class OnlineCodeCheck extends BaseCodeCheck implements Parcelable {
         this.isOwner = Utils.readBoolean(parcel);
         this.message = parcel.readString();
         this.errorCode = Utils.readInteger(parcel);
-        this.isTracking = parcel.readInt() == 1;
+        this.isTracking = Utils.readBoolean(parcel);
         this.eliminationState = Utils.readInteger(parcel);
         this.grayZone = Utils.readBoolean(parcel);
         this.innerUnitCount = Utils.readInteger(parcel);
