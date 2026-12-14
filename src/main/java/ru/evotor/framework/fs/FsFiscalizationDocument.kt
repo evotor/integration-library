@@ -1,8 +1,7 @@
 package ru.evotor.framework.fs
 
 import ru.evotor.framework.receipt.TaxationSystem
-import java.util.*
-import kotlin.collections.ArrayList
+import java.util.Date
 import kotlin.experimental.and
 
 /**
@@ -77,6 +76,14 @@ data class FsFiscalizationDocument(
 
         if (isBitSet(taxationSystems, 5)) {
             resultList.add(TaxationSystem.PATENT)
+        }
+
+        if (isBitSet(taxationSystems, 6)) {
+            resultList.add(TaxationSystem.AUTOMATED_SIMPLIFIED_INCOME)
+        }
+
+        if (isBitSet(taxationSystems, 7)) {
+            resultList.add(TaxationSystem.AUTOMATED_SIMPLIFIED_INCOME_OUTCOME)
         }
 
         return resultList
