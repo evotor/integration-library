@@ -36,6 +36,7 @@ public class OpenBuybackReceiptCommand implements IBundlable {
     private static final String KEY_RECEIPT_EXTRA = "extra";
     private static final String KEY_RECEIPT_SET_PURCHASER_CONTACT_DATA = "setPurchaserContactData";
     private static final String KEY_RECEIPT_SET_INTERNET_REQUISITES = "setInternetRequisites";
+    private static final String KEY_REMOTE_SALE = "remoteSale";
 
     @Nullable
     public static OpenBuybackReceiptCommand create(@Nullable Bundle bundle) {
@@ -44,6 +45,9 @@ public class OpenBuybackReceiptCommand implements IBundlable {
         }
 
         Parcelable[] changesParcelable = bundle.getParcelableArray(KEY_CHANGES);
+        Boolean remoteSale = bundle.containsKey(KEY_REMOTE_SALE)
+                ? bundle.getBoolean(KEY_REMOTE_SALE)
+                : null;
         return new OpenBuybackReceiptCommand(
                 Utils.filterByClass(
                         ChangesMapper.INSTANCE.create(changesParcelable),
@@ -51,7 +55,8 @@ public class OpenBuybackReceiptCommand implements IBundlable {
                 ),
                 SetExtra.from(bundle.getBundle(KEY_RECEIPT_EXTRA)),
                 SetPurchaserContactData.from(bundle.getBundle(KEY_RECEIPT_SET_PURCHASER_CONTACT_DATA)),
-                SetInternetRequisites.from(bundle.getBundle(KEY_RECEIPT_SET_INTERNET_REQUISITES))
+                SetInternetRequisites.from(bundle.getBundle(KEY_RECEIPT_SET_INTERNET_REQUISITES)),
+                remoteSale
         );
     }
 
@@ -63,6 +68,8 @@ public class OpenBuybackReceiptCommand implements IBundlable {
     private final SetPurchaserContactData setPurchaserContactData;
     @Nullable
     private final SetInternetRequisites setInternetRequisites;
+    @Nullable
+    private final Boolean remoteSale;
 
     /**
      * Используйте конструктор с setPurchaserContactData и setInternetRequisites
@@ -92,6 +99,21 @@ public class OpenBuybackReceiptCommand implements IBundlable {
             @Nullable SetPurchaserContactData setPurchaserContactData,
             @Nullable SetInternetRequisites setInternetRequisites
     ) {
+        this(changes, extraChange, setPurchaserContactData, setInternetRequisites, (Boolean) null);
+    }
+
+    /**
+     * Конструктор с признаком дистанционной продажи товаров.
+     *
+     * @param remoteSale признак дистанционной продажи товаров; {@code null} — не передан
+     */
+    public OpenBuybackReceiptCommand(
+            @Nullable List<PositionAdd> changes,
+            @Nullable SetExtra extraChange,
+            @Nullable SetPurchaserContactData setPurchaserContactData,
+            @Nullable SetInternetRequisites setInternetRequisites,
+            @Nullable Boolean remoteSale
+    ) {
         this.changes = new ArrayList<>();
         if (changes != null) {
             this.changes.addAll(changes);
@@ -99,6 +121,7 @@ public class OpenBuybackReceiptCommand implements IBundlable {
         this.extra = extraChange;
         this.setPurchaserContactData = setPurchaserContactData;
         this.setInternetRequisites = setInternetRequisites;
+        this.remoteSale = remoteSale;
     }
 
     public void process(@NonNull final Activity activity, IntegrationManagerCallback callback) {
@@ -138,6 +161,9 @@ public class OpenBuybackReceiptCommand implements IBundlable {
                 KEY_RECEIPT_SET_INTERNET_REQUISITES,
                 setInternetRequisites == null ? null : setInternetRequisites.toBundle()
         );
+        if (remoteSale != null) {
+            bundle.putBoolean(KEY_REMOTE_SALE, remoteSale);
+        }
         return bundle;
     }
 
@@ -159,5 +185,13 @@ public class OpenBuybackReceiptCommand implements IBundlable {
     @Nullable
     public SetInternetRequisites getSetInternetRequisites() {
         return setInternetRequisites;
+    }
+
+    /**
+     * Признак дистанционной продажи товаров; {@code null} — значение не передано.
+     */
+    @Nullable
+    public Boolean getRemoteSale() {
+        return remoteSale;
     }
 }

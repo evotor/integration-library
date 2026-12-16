@@ -37,6 +37,7 @@ public class OpenSellReceiptCommand implements IBundlable {
     private static final String KEY_RECEIPT_SET_PURCHASER_CONTACT_DATA = "setPurchaserContactData";
     private static final String KEY_RECEIPT_SET_INTERNET_REQUISITES = "setInternetRequisites";
     private static final String KEY_USE_PAYMENT_INTENT_MODE = "usePaymentIntentMode";
+    private static final String KEY_REMOTE_SALE = "remoteSale";
 
     @Nullable
     public static OpenSellReceiptCommand create(@Nullable Bundle bundle) {
@@ -47,6 +48,9 @@ public class OpenSellReceiptCommand implements IBundlable {
         Boolean usePaymentIntentMode = bundle.containsKey(KEY_USE_PAYMENT_INTENT_MODE)
                 ? bundle.getBoolean(KEY_USE_PAYMENT_INTENT_MODE)
                 : null;
+        Boolean remoteSale = bundle.containsKey(KEY_REMOTE_SALE)
+                ? bundle.getBoolean(KEY_REMOTE_SALE)
+                : null;
         return new OpenSellReceiptCommand(
                 Utils.filterByClass(
                         ChangesMapper.INSTANCE.create(changesParcelable),
@@ -55,7 +59,8 @@ public class OpenSellReceiptCommand implements IBundlable {
                 SetExtra.from(bundle.getBundle(KEY_RECEIPT_EXTRA)),
                 SetPurchaserContactData.from(bundle.getBundle(KEY_RECEIPT_SET_PURCHASER_CONTACT_DATA)),
                 SetInternetRequisites.from(bundle.getBundle(KEY_RECEIPT_SET_INTERNET_REQUISITES)),
-                usePaymentIntentMode
+                usePaymentIntentMode,
+                remoteSale
         );
     }
 
@@ -69,6 +74,8 @@ public class OpenSellReceiptCommand implements IBundlable {
     private final SetInternetRequisites setInternetRequisites;
     @Nullable
     private final Boolean usePaymentIntentMode;
+    @Nullable
+    private final Boolean remoteSale;
 
     /**
      * Используйте конструктор с setPurchaserContactData и setInternetRequisites
@@ -108,6 +115,22 @@ public class OpenSellReceiptCommand implements IBundlable {
             @Nullable SetInternetRequisites setInternetRequisites,
             @Nullable Boolean usePaymentIntentMode
     ) {
+        this(changes, extra, setPurchaserContactData, setInternetRequisites, usePaymentIntentMode, (Boolean) null);
+    }
+
+    /**
+     * Конструктор с признаком дистанционной продажи товаров.
+     *
+     * @param remoteSale признак дистанционной продажи товаров; {@code null} — не передан
+     */
+    public OpenSellReceiptCommand(
+            @Nullable List<PositionAdd> changes,
+            @Nullable SetExtra extra,
+            @Nullable SetPurchaserContactData setPurchaserContactData,
+            @Nullable SetInternetRequisites setInternetRequisites,
+            @Nullable Boolean usePaymentIntentMode,
+            @Nullable Boolean remoteSale
+    ) {
         this.changes = new ArrayList<>();
         if (changes != null) {
             this.changes.addAll(changes);
@@ -116,6 +139,7 @@ public class OpenSellReceiptCommand implements IBundlable {
         this.setPurchaserContactData = setPurchaserContactData;
         this.setInternetRequisites = setInternetRequisites;
         this.usePaymentIntentMode = usePaymentIntentMode;
+        this.remoteSale = remoteSale;
     }
 
     public void process(@NonNull final Activity activity, IntegrationManagerCallback callback) {
@@ -158,6 +182,9 @@ public class OpenSellReceiptCommand implements IBundlable {
         if (usePaymentIntentMode != null) {
             bundle.putBoolean(KEY_USE_PAYMENT_INTENT_MODE, usePaymentIntentMode);
         }
+        if (remoteSale != null) {
+            bundle.putBoolean(KEY_REMOTE_SALE, remoteSale);
+        }
         return bundle;
     }
 
@@ -184,5 +211,13 @@ public class OpenSellReceiptCommand implements IBundlable {
     @Nullable
     public Boolean getUsePaymentIntentMode() {
         return usePaymentIntentMode;
+    }
+
+    /**
+     * Признак дистанционной продажи товаров; {@code null} — значение не передано.
+     */
+    @Nullable
+    public Boolean getRemoteSale() {
+        return remoteSale;
     }
 }
