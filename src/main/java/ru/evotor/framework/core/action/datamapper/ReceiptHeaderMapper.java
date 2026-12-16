@@ -22,6 +22,7 @@ public final class ReceiptHeaderMapper {
     private static final String KEY_EXTRA = "extra";
     private static final String KEY_SESSION_NUMBER = "sessionNumber";
     private static final String KEY_RECEIPT_FROM_INTERNET = "receiptFromInternet";
+    private static final String KEY_REMOTE_SALE = "remoteSale";
     private static final String KEY_PAYMENT_ADDRESS = "paymentAddress";
     private static final String KEY_PAYMENT_PLACE = "paymentPlace";
     private static final String KEY_IS_PAYMENT_INTENT_MODE = "isPaymentIntentMode";
@@ -52,6 +53,7 @@ public final class ReceiptHeaderMapper {
         }
 
         boolean receiptFromInternet = bundle.getBoolean(KEY_RECEIPT_FROM_INTERNET, false);
+        boolean remoteSale = bundle.getBoolean(KEY_REMOTE_SALE, false);
         boolean isPaymentIntentMode = bundle.getBoolean(KEY_IS_PAYMENT_INTENT_MODE, false);
 
         AppliedLoyaltyData loyaltyAppData = null;
@@ -74,7 +76,8 @@ public final class ReceiptHeaderMapper {
                 bundle.getString(KEY_PAYMENT_PLACE),
                 isPaymentIntentMode,
                 bundle.getString(KEY_PAYMENT_SESSION_ID),
-                loyaltyAppData
+                loyaltyAppData,
+                remoteSale
         );
     }
 
@@ -103,6 +106,7 @@ public final class ReceiptHeaderMapper {
             bundle.putLong(KEY_SESSION_NUMBER, header.getSessionNumber());
 
         bundle.putBoolean(KEY_RECEIPT_FROM_INTERNET, header.getReceiptFromInternet());
+        bundle.putBoolean(KEY_REMOTE_SALE, header.getRemoteSale());
 
         bundle.putString(KEY_PAYMENT_ADDRESS, header.getPaymentAddress());
         bundle.putString(KEY_PAYMENT_PLACE, header.getPaymentPlace());

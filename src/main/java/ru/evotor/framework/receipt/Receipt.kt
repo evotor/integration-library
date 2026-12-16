@@ -109,7 +109,11 @@ data class Receipt(
         /**
          * Информация использованного приложения лояльности
          */
-        var loyaltyAppData: AppliedLoyaltyData?
+        var loyaltyAppData: AppliedLoyaltyData?,
+        /**
+         * Признак дистанционной продажи товаров
+         */
+        val remoteSale: Boolean = false
     )
 
     /**
@@ -195,5 +199,14 @@ data class Receipt(
                     MoneyCalculator.add(acc, discounts?.get(position.uuid) ?: BigDecimal.ZERO)
                 })
         }
+    }
+
+    companion object {
+        /**
+         * Разрешение для установки признака дистанционной продажи товаров.
+         *
+         * Указывайте разрешение в манифесте приложения, в элементе `<uses-permission android:name="" />` до элемента `<application>`.
+         */
+        const val REMOTE_SALE_PERMISSION = "ru.evotor.permission.receipt.remoteSale.SET"
     }
 }
