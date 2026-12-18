@@ -30,6 +30,7 @@ import java.util.*
  * @param paymentPlace Место расчёта
  * @param userUuid Идентификатор сотрудника в формате `uuid4`, от лица которого будет произведена операция. Если передано null, то будет выбран текущий авторизованный сотрудник. @see ru.evotor.framework.users.UserAPI
  * @param receiptFromInternet Признак расчета в сети «Интернет»
+ * @param remoteSale Признак дистанционной продажи товаров
  */
 abstract class PrintReceiptCommand(
     val printReceipts: List<Receipt.PrintReceipt>,
@@ -40,7 +41,8 @@ abstract class PrintReceiptCommand(
     val paymentAddress: String?,
     val paymentPlace: String?,
     val userUuid: String?,
-    val receiptFromInternet: Boolean?
+    val receiptFromInternet: Boolean?,
+    val remoteSale: Boolean?
 ) : IBundlable {
     internal fun process(context: Context, callback: IntegrationManagerCallback, action: String) {
         val componentNameList = IntegrationManagerImpl.convertImplicitIntentToExplicitIntent(action, context.applicationContext)
@@ -73,6 +75,7 @@ abstract class PrintReceiptCommand(
         bundle.putString(KEY_PAYMENT_PLACE, paymentPlace)
         bundle.putString(KEY_USER_UUID, userUuid)
         receiptFromInternet?.let { bundle.putBoolean(KEY_RECEIPT_FROM_INTERNET, it) }
+        remoteSale?.let { bundle.putBoolean(KEY_REMOTE_SALE, it) }
         return bundle
     }
 
@@ -93,6 +96,7 @@ abstract class PrintReceiptCommand(
         private const val KEY_PAYMENT_PLACE = "paymentPlace"
         private const val KEY_USER_UUID = "userUuid"
         private const val KEY_RECEIPT_FROM_INTERNET = "receiptFromInternet"
+        private const val KEY_REMOTE_SALE = "remoteSale"
 
         internal fun getPrintReceipts(bundle: Bundle): List<Receipt.PrintReceipt> {
             return bundle.getParcelableArrayList<Bundle>(KEY_PRINT_RECEIPTS)
@@ -130,6 +134,10 @@ abstract class PrintReceiptCommand(
 
         internal fun getReceiptFromInternet(bundle: Bundle): Boolean? {
             return bundle.optBoolean(KEY_RECEIPT_FROM_INTERNET)
+        }
+
+        internal fun getRemoteSale(bundle: Bundle): Boolean? {
+            return bundle.optBoolean(KEY_REMOTE_SALE)
         }
 
         internal fun calculateChanges(sum: BigDecimal, payments: List<Payment>): Map<Payment, BigDecimal> {

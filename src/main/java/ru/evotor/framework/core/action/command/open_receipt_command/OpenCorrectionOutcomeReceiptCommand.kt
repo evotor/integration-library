@@ -29,6 +29,7 @@ import java.util.*
  * @param fiscalSignOfIncorrectReceipt Фискальный признак ошибочного чека (ТЕГ 1192)
  * @param setPurchaserContactData Контактные данные покупателя, на которые будет отправлен чек
  * @param setInternetRequisites Интернет-реквизиты чека
+ * @param remoteSale Признак дистанционной продажи товаров
  */
 class OpenCorrectionOutcomeReceiptCommand(
     val changes: List<PositionAdd>,
@@ -42,7 +43,8 @@ class OpenCorrectionOutcomeReceiptCommand(
     @FiscalRequisite(tag = FiscalTags.ADDITIONAL_REQUISITE_1192)
     val fiscalSignOfIncorrectReceipt: String? = null,
     val setPurchaserContactData: SetPurchaserContactData? = null,
-    val setInternetRequisites: SetInternetRequisites? = null
+    val setInternetRequisites: SetInternetRequisites? = null,
+    val remoteSale: Boolean = false
 ) : IBundlable {
     companion object {
         const val NAME = "evo.v2.receipt.correction.outcome.openReceipt"
@@ -54,6 +56,7 @@ class OpenCorrectionOutcomeReceiptCommand(
         private const val KEY_FISCAL_SIGN_OF_INCORRECT_RECEIPT = "fiscalSignOfIncorrectReceipt"
         private const val KEY_RECEIPT_SET_PURCHASER_CONTACT_DATA = "setPurchaserContactData"
         private const val KEY_RECEIPT_SET_INTERNET_REQUISITES: String = "setInternetRequisites"
+        private const val KEY_REMOTE_SALE = "remoteSale"
 
         @JvmStatic
         fun create(bundle: Bundle?): OpenCorrectionOutcomeReceiptCommand? {
@@ -79,7 +82,8 @@ class OpenCorrectionOutcomeReceiptCommand(
                     ),
                     setInternetRequisites = SetInternetRequisites.from(
                         it.getBundle(KEY_RECEIPT_SET_INTERNET_REQUISITES)
-                    )
+                    ),
+                    remoteSale = it.getBoolean(KEY_REMOTE_SALE, false)
                 )
             }
         }
@@ -117,6 +121,7 @@ class OpenCorrectionOutcomeReceiptCommand(
                 KEY_RECEIPT_SET_INTERNET_REQUISITES,
                 setInternetRequisites?.toBundle()
             )
+            putBoolean(KEY_REMOTE_SALE, remoteSale)
         }
     }
 }

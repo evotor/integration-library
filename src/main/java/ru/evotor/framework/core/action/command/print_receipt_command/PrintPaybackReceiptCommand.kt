@@ -22,6 +22,7 @@ import java.util.*
  * @param paymentPlace Место расчёта
  * @param userUuid Идентификатор сотрудника в формате `uuid4`, от лица которого будет произведена операция. Если передано null, то будет выбран текущий авторизованный сотрудник. @see ru.evotor.framework.users.UserAPI
  * @param receiptFromInternet Признак расчета в сети «Интернет»
+ * @param remoteSale Признак дистанционной продажи товаров
  */
 class PrintPaybackReceiptCommand(
     printReceipts: List<Receipt.PrintReceipt>,
@@ -33,7 +34,8 @@ class PrintPaybackReceiptCommand(
     paymentAddress: String? = null,
     paymentPlace: String? = null,
     userUuid: String? = null,
-    receiptFromInternet: Boolean? = null
+    receiptFromInternet: Boolean? = null,
+    remoteSale: Boolean? = null
 ) : PrintReceiptCommand(
         printReceipts = printReceipts,
         extra = extra,
@@ -43,7 +45,8 @@ class PrintPaybackReceiptCommand(
         paymentAddress = paymentAddress,
         paymentPlace = paymentPlace,
         userUuid = userUuid,
-        receiptFromInternet = receiptFromInternet
+        receiptFromInternet = receiptFromInternet,
+        remoteSale = remoteSale
     ) {
     /**
      * @param positions Список позиций
@@ -55,6 +58,7 @@ class PrintPaybackReceiptCommand(
      * @param paymentPlace Место расчёта
      * @param userUuid Идентификатор сотрудника в формате `uuid4`, от лица которого будет произведена операция
      * @param receiptFromInternet Признак расчета в сети «Интернет»
+     * @param remoteSale Признак дистанционной продажи товаров
      */
     constructor(
         positions: List<Position>,
@@ -65,7 +69,8 @@ class PrintPaybackReceiptCommand(
         paymentAddress: String? = null,
         paymentPlace: String? = null,
         userUuid: String? = null,
-        receiptFromInternet: Boolean? = null
+        receiptFromInternet: Boolean? = null,
+        remoteSale: Boolean? = null
     ) : this(
         ArrayList<Receipt.PrintReceipt>().apply {
             add(
@@ -97,7 +102,8 @@ class PrintPaybackReceiptCommand(
         paymentAddress,
         paymentPlace,
         userUuid,
-        receiptFromInternet
+        receiptFromInternet,
+        remoteSale
     )
 
     fun process(context: Context, callback: IntegrationManagerCallback) {
@@ -127,7 +133,8 @@ class PrintPaybackReceiptCommand(
                 paymentAddress = getPaymentAddress(bundle),
                 paymentPlace = getPaymentPlace(bundle),
                 userUuid = getUserUuid(bundle),
-                receiptFromInternet = getReceiptFromInternet(bundle)
+                receiptFromInternet = getReceiptFromInternet(bundle),
+                remoteSale = getRemoteSale(bundle)
             )
         }
     }
